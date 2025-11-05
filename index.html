@@ -1,0 +1,75 @@
+<!DOCTYPE html> 
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Test Vocacional</title>
+<style>
+  body {
+    background: url('fondo_test.jpg') center/cover no-repeat;
+    color: #ffffff;
+    font-family:'Segoe UI',sans-serif;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    min-height:100vh;
+    margin:0;
+    opacity: 0;
+    transition: opacity 0.8s ease-in-out;
+  }
+  body.loaded { opacity: 1; }
+
+  .container {
+    max-width:900px;
+    background:#111;
+    padding:30px;
+    border-radius:20px;
+    box-shadow:0 0 25px rgba(0,191,255,0.7);
+    text-align:center;
+  }
+
+  h1 { color:#00BFFF;margin-bottom:20px; }
+  .screen { display:none; }
+  .screen.active { display:block; }
+  button {
+    background:#00BFFF;color:#fff;border:none;padding:12px 20px;
+    border-radius:10px;font-size:1rem;cursor:pointer;
+    transition: all 0.3s ease; transform: scale(1); margin-top:15px;
+  }
+  button:hover { background:#FF1493; transform: scale(1.05) rotate(-2deg); }
+</style>
+</head>
+<body>
+<div class="container app-container">
+
+  <!-- Pantalla de inicio -->
+  <div id="startScreen" class="screen active">
+    <img src="logo_test.png" alt="Logo del Test Vocacional" style="width:150px; margin-bottom:40px;">
+    <h1>¿Estas listo para conocer tu futuro?</h1>
+    <p>Descubre qué área profesional se adapta mejor a ti</p>
+    <button id="startBtn">Comenzar Test</button>
+  </div>
+
+</div>
+
+<script>
+  // Fade-in al cargar la página
+  window.onload = () => {
+    document.body.classList.add('loaded');
+    // fullscreen persistente
+    if(localStorage.getItem("fullscreenEnabled")==="true" && !document.fullscreenElement){
+      document.documentElement.requestFullscreen().catch(err=>console.log(err));
+    }
+  };
+
+  // Función para animación al cambiar de página
+  function navigate(url){
+    document.body.classList.remove('loaded'); // inicia fade-out
+    setTimeout(() => { window.location.href = url; }, 800);
+  }
+
+  // Asignar navegación al botón de inicio
+  document.getElementById("startBtn").onclick = () => navigate('Test_Vocacional.html');
+</script>
+</body>
+</html>

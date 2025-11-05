@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Test Vocacional</title>
+<style>
+/* --- Misma hoja de estilos que antes --- */
+:root{
+  --bg-dark: #000; --card-bg:#111; --accent:#00BFFF; --accent2:#FF1493; --muted:#666;
+}
+body{margin:0; font-family: 'Segoe UI',Arial,sans-serif; color:#fff;
+  background: url('fondo_test_2.jpg') center/cover fixed; display:flex; justify-content:center; align-items:center; min-height:100vh; transition:opacity .6s;}
+body.loading{opacity:0}
+.container{width:100%;max-width:980px;margin:40px; background: linear-gradient(180deg, rgba(17,17,17,0.95), rgba(8,8,8,0.85)); border-radius:18px;padding:28px; box-shadow:0 0 30px rgba(0,191,255,0.18); text-align:center;}
+h1{color:var(--accent); margin:8px 0 12px;}
+.meta{color:#cbd5e1;margin-bottom:18px;}
+.screen{display:none}.screen.active{display:block}
+.quiz-wrap{padding:6px 12px}
+.question{font-size:1.15rem; font-weight:700; margin-bottom:14px; color:#e6eef8}
+.options{display:flex; flex-direction:column; gap:12px; align-items:center; margin-bottom:18px}
+.opt-btn{width:100%; max-width:640px; background: linear-gradient(90deg, rgba(255,255,255,0.03), rgba(255,255,255,0.01));
+color:#fff; border:2px solid rgba(255,255,255,0.03); padding:12px 14px; border-radius:10px; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:10px; transition: transform .18s ease, background .18s ease, box-shadow .18s ease; user-select:none; font-weight:600;}
+.opt-btn:hover{ transform: scale(1.02); box-shadow:0 8px 30px rgba(0,191,255,0.06); background: linear-gradient(90deg, rgba(0,191,255,0.04), rgba(255,20,147,0.02)); }
+.opt-btn input{transform:scale(1.1); margin-right:10px;}
+.navigation{display:flex; justify-content:space-between; gap:12px; margin-top:6px; align-items:center; flex-wrap:wrap}
+.nav-btn{background:var(--accent); color:#fff; border:none; padding:10px 18px; border-radius:10px; font-size:1rem; cursor:pointer; transition: all .25s ease; min-width:120px; user-select:none;}
+.nav-btn:hover{ background:var(--accent2); transform: scale(1.04); }
+.nav-btn.ghost{background:transparent; border:2px solid rgba(255,255,255,0.06);}
+.progress-bar{height:14px; background: rgba(255,255,255,0.04); border-radius:10px; overflow:hidden; margin:14px 0;}
+.progress{height:100%; width:0; background: linear-gradient(90deg, var(--accent), #21cbf3); transition: width .25s ease; }
+.small{color:#cbd5e1; font-size:.95rem}
+.footer{margin-top:14px; color:var(--muted); font-size:.9rem}
+@media (max-width:720px){
+  .nav-btn{min-width:46%; padding:10px}
+  .opt-btn{max-width:100%}
+  .container{margin:18px; padding:18px}
+}
+</style>
+</head>
+<body class="loading">
+<div class="container">
+
+  <!-- Inicio -->
+  <div id="startScreen" class="screen active">
+    <img src="logo_test.png" alt="Logo del Test" style="width:110px;margin-bottom:12px;">
+    <h1>Test Vocacional</h1>
+    <p class="meta">60 preguntas — responde con sinceridad para obtener tus <strong>Top 2</strong> carreras sugeridas.</p>
+    <p class="small">Lee cada pregunta y selecciona la opción que mejor refleje tu interés o habilidad.</p>
+    <div style="margin-top:18px">
+      <button class="nav-btn" onclick="startTest()">Comenzar Test</button>
+    </div>
+  </div>
+
+  <!-- Quiz -->
+  <div id="quizScreen" class="screen">
+    <div class="quiz-wrap">
+      <div class="progress-bar"><div id="progress" class="progress"></div></div>
+      <div id="questionArea"></div>
+      <div class="navigation" style="margin-top:14px;">
+        <button id="prevBtn" class="nav-btn nav-prev ghost" onclick="prevQ()" disabled>Anterior</button>
+        <button id="nextBtn" class="nav-btn nav-next" onclick="nextQ()">Siguiente</button>
+      </div>
+      <div style="margin-top:10px; text-align:center;" class="small">Pregunta <span id="cur">1</span> / 60</div>
+    </div>
+  </div>
+
+  <div class="footer">Recuerda se sincero y no respondas por aparentar</div>
+</div>
+
+<script>
+/* ---------------------------
+   Datos de carreras (niveles, rasgos, razón)
+   Mantén nombres exactos
+   --------------------------- */
+const careerInfo = {
+"Medicina":{nivel:"Licenciatura",traits:"Analítico, empático",reason:"Atención integral de la salud humana."},
+"Enfermería":{nivel:"Técnico y Licenciatura",traits:"Empático, paciente",reason:"Cuidado directo y asistencia en salud."},
+"Odontología":{nivel:"Licenciatura",traits:"Detallista, hábil manualmente",reason:"Salud dental y procedimientos odontológicos."},
+"Nutrición y Dietética":{nivel:"Técnico y Licenciatura",traits:"Analítico, orientado al bienestar",reason:"Alimentación y prevención de enfermedades."},
+"Bioquímica":{nivel:"Licenciatura",traits:"Curioso, analítico",reason:"Investigación y análisis en ciencias biológicas y químicas."},
+"Farmacéutica":{nivel:"Técnico y Licenciatura",traits:"Preciso, meticuloso",reason:"Desarrollo y control de medicamentos."},
+"Veterinaria y Zootecnia":{nivel:"Técnico y Licenciatura",traits:"Amor por animales, observador",reason:"Salud animal y producción pecuaria."},
+"Fisioterapia":{nivel:"Técnico y Licenciatura",traits:"Paciente, práctico",reason:"Rehabilitación y recuperación física."},
+"Radiología":{nivel:"Técnico y Licenciatura",traits:"Observador, técnico",reason:"Diagnóstico por imágenes médicas."},
+"Terapeuta":{nivel:"Técnico y Licenciatura",traits:"Empático, comunicativo",reason:"Intervenciones para mejorar funciones físicas o psicológicas."},
+"Cirujano plástico":{nivel:"Licenciatura (posgrado)",traits:"Preciso, creativo",reason:"Cirugía estética y reconstructiva (posgrado médico)."},
+"Ingeniería Civil":{nivel:"Licenciatura",traits:"Organizado, práctico",reason:"Diseño y construcción de infraestructuras."},
+"Ingeniería Electrónica":{nivel:"Licenciatura",traits:"Analítico, técnico",reason:"Sistemas electrónicos y dispositivos."},
+"Ingeniería Eléctrica":{nivel:"Licenciatura",traits:"Lógico, técnico",reason:"Generación y uso de energía eléctrica."},
+"Ingeniería Mecánica":{nivel:"Licenciatura",traits:"Práctico, creativo",reason:"Máquinas, sistemas y mantenimiento."},
+"Ingeniería Industrial":{nivel:"Licenciatura",traits:"Organizado, analítico",reason:"Optimización de procesos y sistemas productivos."},
+"Ingeniería de Sistemas":{nivel:"Licenciatura",traits:"Lógico, creativo",reason:"Sistemas de información y soluciones computacionales."},
+"Ingeniería Informática":{nivel:"Licenciatura",traits:"Programador, analítico",reason:"Desarrollo de software y sistemas."},
+"Ingeniería en Redes y Telecomunicaciones":{nivel:"Licenciatura",traits:"Técnico, analítico",reason:"Conectividad y comunicaciones digitales."},
+"Ingeniería Mecatrónica":{nivel:"Tecnico y Licenciatura",traits:"Multidisciplinario, creativo",reason:"Integración mecánica, electrónica y control."},
+"Ingeniería en Producción Empresarial":{nivel:"Licenciatura",traits:"Líder, estratégico",reason:"Gestión de producción y operaciones empresariales."},
+"Ingeniería Ambiental":{nivel:"Licenciatura",traits:"Consciente, analítico",reason:"Soluciones para la conservación y gestión ambiental."},
+"Marketing y Publicidad":{nivel:"Licenciatura",traits:"Creativo, estratégico",reason:"Estrategias comerciales y comunicación."},
+"Ingeniería en Agronomía":{nivel:"Licenciatura",traits:"Práctico, observador",reason:"Producción agrícola y manejo de cultivos."},
+"Ingeniería Financiera":{nivel:"Licenciatura",traits:"Analítico, numérico",reason:"Finanzas, inversiones y modelación."},
+"Ingeniería Agroindustrial":{nivel:"Licenciatura",traits:"Organizado, práctico",reason:"Procesamiento y transformación agropecuaria."},
+"Derecho":{nivel:"Licenciatura",traits:"Analítico, elocuente",reason:"Representación legal y justicia."},
+"Arqueología":{nivel:"Licenciatura",traits:"Curioso, investigador",reason:"Estudio de culturas y patrimonio histórico."},
+"Psicología":{nivel:"Licenciatura",traits:"Empático, observador",reason:"Comprender y tratar conducta humana."},
+"Lingüística e Idiomas":{nivel:"Licenciatura",traits:"Analítico, comunicativo",reason:"Estudio de lenguas y comunicación."},
+"Bibliotecología y Ciencias de la Información":{nivel:"Licenciatura",traits:"Organizado, metódico",reason:"Gestión y difusión de información."},
+"Administración de Empresas":{nivel:"Técnico y Licenciatura",traits:"Líder, estratégico",reason:"Gestión empresarial y toma de decisiones."},
+"Contaduría":{nivel:"Técnico y Licenciatura",traits:"Preciso, responsable",reason:"Contabilidad y control financiero."},
+"Economía":{nivel:"Técnico y Licenciatura",traits:"Analítico, estratégico",reason:"Análisis de mercados y políticas económicas."},
+"Comercio Internacional":{nivel:"Técnico y Licenciatura",traits:"Comunicativo, estratégico",reason:"Relaciones comerciales entre países."},
+"Ingeniería Comercial":{nivel:"Licenciatura",traits:"Estratégico, organizador",reason:"Unión entre gestión y áreas técnicas."},
+"Administración de Turismo":{nivel:"Técnico y Licenciatura",traits:"Hospitable, organizado",reason:"Gestión de servicios turísticos."},
+"Arquitectura":{nivel:"Licenciatura",traits:"Creativo, visual",reason:"Diseño y planificación de espacios."},
+"Diseño Gráfico":{nivel:"Técnico y Licenciatura",traits:"Creativo, visual",reason:"Comunicación visual y branding."},
+"Diseño y Gestión de la Moda":{nivel:"Técnico y Licenciatura",traits:"Estético, creativo",reason:"Diseño y gestión en el sector moda."},
+"Música":{nivel:"Técnico y Licenciatura",traits:"Expresivo, disciplinado",reason:"Creación e interpretación musical."},
+"Artes Plásticas":{nivel:"Técnico y Licenciatura",traits:"Creativo, expresivo",reason:"Producción de obras visuales."},
+"Cine y Producción Audiovisual":{nivel:"Técnico y Licenciatura",traits:"Narrativo, creativo",reason:"Producción y dirección audiovisual."},
+"Geografía":{nivel:"Licenciatura",traits:"Analítico, curioso",reason:"Estudio del territorio y fenómenos espaciales."},
+"Astronomía":{nivel:"Licenciatura",traits:"Curioso, metódico",reason:"Estudio del universo y cuerpos celestes."},
+"Docencia":{nivel:"Técnico y Licenciatura",traits:"Paciente, comunicativo",reason:"Enseñanza y formación educativa."},
+"Pedagogía":{nivel:"Técnico y Licenciatura",traits:"Metódico, empático",reason:"Diseño y evaluación de procesos educativos."},
+"Ingeniería en Desarrollo de Software":{nivel:"Licenciatura",traits:"Programador, lógico",reason:"Creación de aplicaciones y sistemas."},
+"Ingeniería en Inteligencia Artificial":{nivel:"Licenciatura",traits:"Analítico, innovador",reason:"Sistemas inteligentes y automatización."},
+"Ingeniería en Ciberseguridad":{nivel:"Licenciatura",traits:"Detallista, técnico",reason:"Protección de sistemas y datos."},
+"Ingeniería en Robótica":{nivel:"Licenciatura",traits:"Creativo, técnico",reason:"Diseño y desarrollo de robots."}
+};  
+
+/* ---------------------------
+   Preguntas (las 60 completas)
+   --------------------------- */
+const questions = [
+{q:"¿Te interesa comprender cómo funciona el cuerpo humano?", c:["Medicina","Fisioterapia","Bioquímica","Enfermería"]},
+{q:"¿Te motiva ayudar a personas enfermas o con dolor?", c:["Enfermería","Medicina","Fisioterapia","Terapeuta"]},
+{q:"¿Te gustaría trabajar en hospitales o centros de salud?", c:["Medicina","Enfermería","Odontología","Radiología","Nutrición y Dietética"]},
+{q:"¿Te atrae investigar sobre enfermedades y sus curas?", c:["Bioquímica","Medicina","Farmacéutica"]},
+{q:"¿Te sientes cómodo manejando situaciones de emergencia médica?", c:["Medicina","Enfermería"]},
+{q:"¿Te gustaría trabajar en laboratorios analizando muestras o sustancias químicas?", c:["Bioquímica","Farmacéutica"]},
+{q:"¿Te interesan los temas de nutrición y hábitos saludables?", c:["Nutrición y Dietética","Medicina","Enfermería"]},
+{q:"¿Te atrae la idea de prevenir enfermedades y promover la salud pública?", c:["Nutrición y Dietética","Medicina","Bioquímica"]},
+
+{q:"¿Te gusta entender cómo funcionan las máquinas o los aparatos electrónicos?", c:["Ingeniería Mecánica","Ingeniería Electrónica","Ingeniería Mecatrónica"]},
+{q:"¿Disfrutas resolver problemas lógicos o matemáticos complejos?", c:["Ingeniería de Sistemas","Ingeniería Informática","Ingeniería Financiera","Ingeniería en Inteligencia Artificial"]},
+{q:"¿Te atrae diseñar, construir o mejorar estructuras como edificios o puentes?", c:["Ingeniería Civil","Arquitectura"]},
+{q:"¿Te motiva crear programas, aplicaciones o software?", c:["Ingeniería en Desarrollo de Software","Ingeniería de Sistemas","Ingeniería Informática"]},
+{q:"¿Te interesa cómo funcionan las redes, internet o la ciberseguridad?", c:["Ingeniería en Redes y Telecomunicaciones","Ingeniería en Ciberseguridad"]},
+{q:"¿Te gustaría diseñar robots o sistemas automatizados?", c:["Ingeniería Mecatrónica","Ingeniería en Robótica","Ingeniería Electrónica"]},
+{q:"¿Te interesa la energía eléctrica y su aplicación en la vida cotidiana?", c:["Ingeniería Eléctrica","Ingeniería Electrónica"]},
+{q:"¿Te gusta planificar o mejorar procesos de producción industrial?", c:["Ingeniería Industrial","Ingeniería en Producción Empresarial","Ingeniería Agroindustrial"]},
+{q:"¿Te entusiasma la inteligencia artificial o la robótica avanzada?", c:["Ingeniería en Inteligencia Artificial","Ingeniería en Robótica"]},
+
+{q:"¿Te interesa comprender cómo funciona la sociedad y sus instituciones?", c:["Sociología","Derecho","Psicología"]},
+{q:"¿Te gustaría defender los derechos de las personas o buscar justicia?", c:["Derecho","Trabajo Social"]},
+{q:"¿Te sientes cómodo debatiendo y argumentando ideas?", c:["Derecho","Comunicación Social"]},
+{q:"¿Te atrae investigar sobre historia, política o cultura?", c:["Arqueología","Historia","Geografía"]},
+{q:"¿Te motiva ayudar a personas o comunidades en situación de vulnerabilidad?", c:["Trabajo Social","Psicología","Docencia"]},
+{q:"¿Te gustaría trabajar en proyectos sociales o de desarrollo humano?", c:["Trabajo Social","Administración de Empresas","Comercio Internacional"]},
+{q:"¿Te interesa el funcionamiento del Estado, las leyes o la diplomacia?", c:["Derecho","Administración de Empresas"]},
+{q:"¿Disfrutas analizar la conducta de las personas y los grupos sociales?", c:["Psicología","Sociología"]},
+
+{q:"¿Te interesa crear o dirigir tu propio negocio?", c:["Administración de Empresas","Ingeniería Comercial","Marketing y Publicidad"]},
+{q:"¿Te gusta planificar, organizar y coordinar proyectos o personas?", c:["Administración de Empresas","Ingeniería en Producción Empresarial","Administración de Turismo"]},
+{q:"¿Te motiva comprender cómo funcionan los mercados y las finanzas?", c:["Economía","Ingeniería Financiera","Contaduría"]},
+{q:"¿Te gustaría dirigir empresas o asesorar a otras en su crecimiento?", c:["Administración de Empresas","Ingeniería Comercial"]},
+{q:"¿Disfrutas trabajar con números, estadísticas o presupuestos?", c:["Contaduría","Economía","Ingeniería Financiera"]},
+{q:"¿Te interesa el comercio internacional y las relaciones económicas entre países?", c:["Comercio Internacional"]},
+{q:"¿Te gustaría diseñar estrategias de marketing o publicidad?", c:["Marketing y Publicidad","Diseño Gráfico","Comunicación Social"]},
+{q:"¿Te consideras una persona con liderazgo y visión empresarial?", c:["Administración de Empresas","Ingeniería Comercial","Ingeniería en Producción Empresarial"]},
+
+{q:"¿Te gusta enseñar a otros lo que sabes?", c:["Docencia","Pedagogía","Administración de Empresas"]},
+{q:"¿Tienes paciencia para explicar y guiar a personas con diferentes ritmos de aprendizaje?", c:["Docencia","Pedagogía","Psicopedagogía"]},
+{q:"¿Te interesa comprender cómo aprenden y piensan las personas?", c:["Psicología","Pedagogía"]},
+{q:"¿Te motiva ayudar a otros a superar problemas emocionales o personales?", c:["Psicología","Trabajo Social","Terapeuta"]},
+{q:"¿Te gustaría diseñar materiales o métodos educativos?", c:["Pedagogía","Docencia","Diseño Gráfico"]},
+{q:"¿Te atrae el trabajo con niños, adolescentes o jóvenes?", c:["Docencia","Pedagogía","Psicología"]},
+{q:"¿Te sientes cómodo hablando frente a grupos o dirigiendo clases?", c:["Docencia","Administración de Empresas"]},
+{q:"¿Te interesa trabajar en instituciones educativas o programas de orientación?", c:["Pedagogía","Docencia","Bibliotecología y Ciencias de la Información"]},
+
+{q:"¿Te gusta expresarte a través del dibujo, la música o el arte visual?", c:["Artes Plásticas","Música","Diseño Gráfico"]},
+{q:"¿Te interesa crear contenido audiovisual como videos o películas?", c:["Cine y Producción Audiovisual","Comunicación Social"]},
+{q:"¿Tienes facilidad para combinar colores, formas o estilos?", c:["Diseño Gráfico","Diseño y Gestión de la Moda","Arquitectura"]},
+{q:"¿Te gustaría diseñar ropa, espacios o productos visuales atractivos?", c:["Diseño y Gestión de la Moda","Arquitectura","Diseño Gráfico"]},
+{q:"¿Te apasiona la fotografía, el cine o el diseño digital?", c:["Cine y Producción Audiovisual","Diseño Gráfico"]},
+{q:"¿Te interesa comunicar ideas a través de la publicidad o el periodismo?", c:["Comunicación Social","Marketing y Publicidad"]},
+{q:"¿Te gusta contar historias o producir materiales creativos?", c:["Cine y Producción Audiovisual","Comunicación Social","Música"]},
+{q:"¿Tienes una gran imaginación y disfrutas innovar visualmente?", c:["Artes Plásticas","Diseño Gráfico","Arquitectura"]},
+
+{q:"¿Te interesa la biología, la química o la física?", c:["Bioquímica","Geografía","Astronomía"]},
+{q:"¿Disfrutas realizar experimentos o investigaciones científicas?", c:["Bioquímica","Astronomía","Medicina"]},
+{q:"¿Te motiva entender cómo funcionan los fenómenos naturales?", c:["Geografía","Astronomía","Ingeniería Ambiental"]},
+{q:"¿Te gustaría trabajar en laboratorios o proyectos de investigación?", c:["Bioquímica","Medicina","Ingeniería Ambiental"]},
+{q:"¿Te atrae la astronomía o el estudio del universo?", c:["Astronomía","Física"]},
+{q:"¿Te interesa el medio ambiente, los ecosistemas y su conservación?", c:["Ingeniería Ambiental","Ingeniería Agronómica","Veterinaria y Zootecnia"]},
+{q:"¿Disfrutas resolver problemas científicos con precisión y método?", c:["Bioquímica","Ingeniería Financiera","Ingeniería en Inteligencia Artificial"]},
+{q:"¿Te gustaría trabajar con animales o plantas en entornos naturales?", c:["Veterinaria y Zootecnia","Ingeniería Agronómica"]},
+{q:"¿Te interesa analizar datos y aplicar métodos estadísticos a la ciencia?", c:["Economía","Ingeniería Financiera","Bioquímica"]},
+{q:"¿Te motiva descubrir nuevas soluciones científicas para mejorar el mundo?", c:["Bioquímica","Ingeniería Ambiental","Ingeniería en Inteligencia Artificial"]}
+];
+
+let current=0;
+const answers=new Array(questions.length).fill(null);
+const startScreen=document.getElementById('startScreen');
+const quizScreen=document.getElementById('quizScreen');
+const questionArea=document.getElementById('questionArea');
+const progressBar=document.getElementById('progress');
+const curSpan=document.getElementById('cur');
+const prevBtn=document.getElementById('prevBtn');
+const nextBtn=document.getElementById('nextBtn');
+
+function startTest(){
+  startScreen.classList.remove('active');
+  startScreen.style.display='none';
+  quizScreen.classList.add('active');
+  showQuestion(0);
+  document.body.classList.remove('loading');
+}
+
+function showQuestion(idx){
+  current=idx;
+  const q=questions[idx];
+  const html=`
+    <div class="question">${idx+1}. ${q.q}</div>
+    <div class="options" id="options">
+      <label class="opt-btn"><input type="radio" name="opt" value="3"> Mucho</label>
+      <label class="opt-btn"><input type="radio" name="opt" value="2"> Algo</label>
+      <label class="opt-btn"><input type="radio" name="opt" value="1"> Poco</label>
+      <label class="opt-btn"><input type="radio" name="opt" value="0"> Nada</label>
+    </div>
+  `;
+  questionArea.innerHTML=html;
+  const opts=document.getElementsByName('opt');
+  if(answers[idx]!==null) for(const o of opts) if(parseInt(o.value)===answers[idx]) o.checked=true;
+  document.querySelectorAll('.opt-btn').forEach(lbl=>{
+    lbl.onclick=()=>{ lbl.querySelector('input[type="radio"]').checked=true; answers[current]=parseInt(lbl.querySelector('input[type="radio"]').value); };
+  });
+  progressBar.style.width=`${(idx/questions.length)*100}%`;
+  curSpan.textContent=idx+1;
+  prevBtn.disabled=idx===0;
+  nextBtn.textContent=idx===questions.length-1 ? 'Ver Resultados' : 'Siguiente';
+}
+
+function nextQ(){
+  const sel=document.querySelector('input[name="opt"]:checked');
+  if(!sel){ alert('Selecciona una opción antes de continuar.'); return; }
+  answers[current]=parseInt(sel.value);
+  if(current<questions.length-1) showQuestion(current+1);
+  else{
+    localStorage.setItem('vocacionalAnswers', JSON.stringify(answers));
+    window.location.href='Resultados.html';
+  }
+}
+
+function prevQ(){
+  const sel=document.querySelector('input[name="opt"]:checked');
+  if(sel) answers[current]=parseInt(sel.value);
+  if(current>0) showQuestion(current-1);
+}
+
+window.addEventListener('load', ()=>{ document.body.classList.remove('loading'); startScreen.classList.add('active'); });
+</script>
+</body>
+</html>

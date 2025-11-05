@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Orientación Vocacional — Áreas</title>
+  <style>
+    body {
+      background: #000;
+      color: #fff;
+      font-family: 'Segoe UI', sans-serif;
+      margin: 0;
+      padding: 40px 20px;
+      text-align: center;
+    }
+
+    h1 {
+      color: #00BFFF; 
+      margin-bottom: 40px;
+    }
+
+    .area-btn {
+      display: inline-block;
+      background: #FF1493;
+      color: #fff;
+      border: none;
+      padding: 14px 25px;
+      border-radius: 12px;
+      font-size: 1.1rem;
+      cursor: pointer;
+      margin: 10px;
+      transition: all 0.3s ease;
+      box-shadow: 0 0 12px #FF1493;
+      text-decoration: none;
+    }
+
+    .area-btn:hover {
+      background: #00BFFF;
+      box-shadow: 0 0 15px #00BFFF;
+      transform: scale(1.05);
+    }
+
+    /* Contenedor especial para el botón Orientación Vocacional */
+    .special-btn-container {
+      margin-top: 60px; /* separa de los demás botones */
+      text-align: center; /* lo centra horizontalmente */
+    }
+
+    .footer {
+      margin-top: 40px;
+      color: #aaa;
+      font-size: 0.9rem;
+    }
+
+    .carrera {
+      margin-bottom: 40px;
+      text-align: center;
+    }
+
+    .carrera h2 {
+      color: #00BFFF;
+      margin-bottom: 20px;
+    }
+
+    .carrera video {
+      width: 100%;
+      max-width: 800px;
+      height: auto;
+      border: 4px solid #FF1493;
+      border-radius: 12px;
+      box-shadow: 0 0 20px rgba(255, 20, 147, 0.5);
+      transition: all 0.3s ease;
+    }
+
+    .carrera video:hover {
+      border-color: #00BFFF;
+      box-shadow: 0 0 30px rgba(0, 191, 255, 0.7);
+      transform: scale(1.02);
+    }
+
+    @media (max-width: 600px) {
+      .carrera video {
+        max-width: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <h1>Orientación Vocacional</h1>
+  <div class="contenedor">
+    <img src="Logo_test.png" alt="Logo del Test Vocacional" style="width:150px; margin-bottom:40px;">
+  </div>
+
+  <a href="resultados.html" class="area-btn">Volver a Resultados</a>
+
+  <div class="videos-container" id="videosContainer">
+    <!-- Videos will be populated by JavaScript -->
+  </div>
+  
+  <div class="footer">© 2025 — Proyecto de Orientación Vocacional</div>
+
+<script>
+const careerVideos = {
+  "Medicina": "./carreras videos/carreras/1_medicina.mp4",
+  "Enfermería": "./carreras videos/carreras/2_enfermeria.mp4",
+  "Odontología": "./carreras videos/carreras/3_odontologia.mp4",
+  "Nutrición y Dietética": "./carreras videos/carreras/4_Nutrición y Dietética.mp4",
+  "Bioquímica": "./carreras videos/carreras/5_Bioquímica.mp4",
+  "Farmacia": "./carreras videos/carreras/6_Farmacia.mp4",
+  "Veterinaria y Zootecnia": "./carreras videos/carreras/7_Veterinaria y Zootecnia.mp4",
+  "Fisioterapia": "./carreras videos/carreras/8_Fisioterapia.mp4",
+  "Radiología": "./carreras videos/carreras/9_Radiología.mp4",
+  "Terapeuta": "./carreras videos/carreras/10_Terapeuta.mp4",
+  "Cirujano plástico": "./carreras videos/carreras/11_Cirujano plástico.mp4",
+  "Ingeniería Civil": "./carreras videos/carreras/12_Ingeniería Civil.mp4",
+  "Ingeniería Electrónica": "./carreras videos/carreras/13_Ingeniería Electrónica.mp4",
+  "Ingeniería Eléctrica": "./carreras videos/carreras/14_Ingeniería Eléctrica.mp4",
+  "Ingeniería Mecánica": "./carreras videos/carreras/15_Ingeniería Mecánica.mp4",
+  "Ingeniería Industrial": "./carreras videos/carreras/16_Ingeniería Industrial.mp4",
+  "Ingeniería de Sistemas": "./carreras videos/carreras/17_Ingeniería de Sistemas.mp4",
+  "Ingeniería Informática": "./carreras videos/carreras/18_Ingeniería Informática.mp4",
+  "Ingeniería en Redes y Telecomunicaciones": "./carreras videos/carreras/19_Ingeniería en Redes y Telecomunicaciones.mp4",
+  "Ingeniería Mecatrónica": "./carreras videos/carreras/20_Ingeniería Mecatrónica.mp4",
+  "Ingeniería en Producción Empresarial": "./carreras videos/carreras/21_Ingeniería en Producción Empresarial.mp4",
+  "Ingeniería Ambiental": "./carreras videos/carreras/22_Ingeniería Ambiental.mp4",
+  "Ingeniería en Marketing y Publicidad": "./carreras videos/carreras/23_Marketing y Publicidad.mp4",
+  "Ingeniería en Agronomía": "./carreras videos/carreras/24_Ingeniería en agronomía.mp4",
+  "Ingeniería Financiera": "./carreras videos/carreras/25_Ingeniería Financiera.mp4",
+  "Ingeniería Agroindustrial": "./carreras videos/carreras/26_Ingeniería Agroindustrial.mp4",
+  "Derecho": "./carreras videos/carreras/27_Derecho.mp4",
+  "Arqueología": "./carreras videos/carreras/28_Arqueología.mp4",
+  "Psicología": "./carreras videos/carreras/29_Psicología.mp4",
+  "Lingüística e Idiomas": "./carreras videos/carreras/30_Lingüística e Idiomas.mp4",
+  "Bibliotecología y Ciencias de la Información": "./carreras videos/carreras/31_Bibliotecología y Ciencias de la Información.mp4",
+  "Administración de Empresas": "./carreras videos/carreras/32_Administración de Empresas.mp4",
+  "Contaduría": "./carreras videos/carreras/33_Contaduría.mp4",
+  "Economía": "./carreras videos/carreras/34_Economía.mp4",
+  "Comercio Internacional": "./carreras videos/carreras/35_Comercio Internacional.mp4",
+  "Ingeniería Comercial": "./carreras videos/carreras/36_Ingeniería Comercial.mp4",
+  "Administración de Turismo": "./carreras videos/carreras/37_Administración de Turismo.mp4",
+  "Arquitectura": "./carreras videos/carreras/38_Arquitectura.mp4",
+  "Diseño Gráfico": "./carreras videos/carreras/39_Diseño Gráfico.mp4",
+  "Diseño y Gestión de la Moda": "./carreras videos/carreras/40_Diseño y Gestión de la Moda.mp4",
+  "Música": "./carreras videos/carreras/41_Música.mp4",
+  "Artes Plásticas": "./carreras videos/carreras/42_Artes Plásticas.mp4",
+  "Cine y Producción Audiovisual": "./carreras videos/carreras/43_Cine y Producción Audiovisual.mp4",
+  "Geografía": "./carreras videos/carreras/44_Geografía.mp4",
+  "Astronomía": "./carreras videos/carreras/45_Astronomía.mp4",
+  "Docencia": "./carreras videos/carreras/46_Docencia.mp4",
+  "Pedagogía": "./carreras videos/carreras/47_Pedagogía.mp4",
+  "Ingeniería en Desarrollo de Software": "./carreras videos/carreras/48_Ingeniería en Desarrollo de Software.mp4",
+  "Ingeniería en Inteligencia Artificial": "./carreras videos/carreras/49_Ingeniería en Inteligencia Artificial.mp4",
+  "Ingeniería en Ciberseguridad": "./carreras videos/carreras/50_Ingeniería en Ciberseguridad.mp4",
+  "Ingeniería en Robótica": "./carreras videos/carreras/51_Ingeniería en Robótica.mp4"
+};
+
+const urlParams = new URLSearchParams(window.location.search);
+const careersParam = urlParams.get('careers');
+let selectedCareers = [];
+if (careersParam) {
+  try {
+    selectedCareers = JSON.parse(decodeURIComponent(careersParam));
+  } catch (e) {
+    console.error('Error parsing careers parameter:', e);
+  }
+}
+
+const container = document.getElementById('videosContainer');
+if (selectedCareers.length > 0) {
+  selectedCareers.forEach(career => {
+    const videoSrc = careerVideos[career];
+    if (videoSrc) {
+      const section = document.createElement('section');
+      section.className = 'carrera';
+      section.innerHTML = `
+        <h2>${career}</h2>
+        <video controls src="${videoSrc}"></video>
+      `;
+      container.appendChild(section);
+    }
+  });
+} else {
+  // If no careers selected, show all videos or a message
+  container.innerHTML = '<p>No se seleccionaron carreras. Regresa a los resultados.</p>';
+}
+</script>
+
+</body>
+</html>

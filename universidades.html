@@ -1,0 +1,499 @@
+  <!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Universidades en Bolivia</title>
+<style>
+  body {
+    background: url('fondo_test_3.jpg') center/cover no-repeat;
+    color: #fff;
+    font-family:'Segoe UI',sans-serif;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    min-height:100vh;
+    margin:0;
+    opacity: 0;
+    transition: opacity 0.8s ease-in-out;
+  }
+  body.loaded { opacity: 1; }
+
+  .container {
+    max-width:900px;
+    background:#111;
+    padding:30px;
+    border-radius:20px;
+    box-shadow:0 0 25px rgba(0,191,255,0.7);
+    text-align:center;
+  }
+
+  h1 { color:#00BFFF;margin-bottom:20px; }
+  .university {margin-bottom:20px;padding:15px;border-radius:10px;background:#222;text-align:left;}
+  .university a {color:#00BFFF;text-decoration:none;}
+  .university a:hover {text-decoration:underline;}
+  button {
+    margin-top:20px;
+    background:#FF1493;
+    color:#fff;
+    border:none;
+    padding:10px 15px;
+    border-radius:10px;
+    cursor:pointer;
+    transition: all 0.3s ease;
+    transform: scale(1);
+  }
+  button:hover { background:#00BFFF; transform: scale(1.05) rotate(-2deg); }
+</style>
+</head>
+<body>
+<div class="container">
+  <h1>Universidades en Bolivia</h1>
+  <div id="universitiesList"></div>
+  <button onclick="navigate('resultados.html')">Volver a Resultados</button>
+</div>
+
+<script>
+  const universities = {
+    "Universidades Públicas": [
+      {
+        name: "UMSA – Universidad Mayor de San Andrés",
+        location: "La Paz",
+        website: "https://www.umsa.bo",
+        type: "Universidad Pública",
+        careers: [
+          { name: "Medicina", level: "Licenciatura" },
+          { name: "Enfermería", level: "Licenciatura" },
+          { name: "Odontología", level: "Licenciatura" },
+          { name: "Bioquímica", level: "Licenciatura" },
+          { name: "Farmacia", level: "Licenciatura" },
+          { name: "Ingeniería Civil", level: "Licenciatura" },
+          { name: "Ingeniería de Sistemas", level: "Licenciatura" },
+          { name: "Ingeniería Electrónica", level: "Licenciatura" },
+          { name: "Ingeniería Ambiental", level: "Licenciatura" },
+          { name: "Derecho", level: "Licenciatura" },
+          { name: "Psicología", level: "Licenciatura" },
+          { name: "Arquitectura", level: "Licenciatura" },
+          { name: "Administración de Empresas", level: "Licenciatura" },
+          { name: "Contaduría", level: "Licenciatura" },
+          { name: "Economía", level: "Licenciatura" },
+          { name: "Ingeniería Industrial", level: "Licenciatura" },
+          { name: "Ingeniería Mecánica", level: "Licenciatura" },
+          { name: "Lingüística e Idiomas", level: "Licenciatura" },
+          { name: "Geografía", level: "Licenciatura" },
+          { name: "Arqueología", level: "Licenciatura" }
+        ]
+      },
+      {
+        name: "UAGRM – Universidad Autónoma Gabriel René Moreno",
+        location: "Santa Cruz y Montero",
+        website: "https://www.uagrm.edu.bo",
+        type: "Universidad Pública",
+        careers: [
+          { name: "Medicina", level: "Licenciatura" },
+          { name: "Enfermería", level: "Licenciatura" },
+          { name: "Veterinaria y Zootecnia", level: "Licenciatura" },
+          { name: "Bioquímica", level: "Licenciatura" },
+          { name: "Ingeniería Civil", level: "Licenciatura" },
+          { name: "Ingeniería Electrónica", level: "Licenciatura" },
+          { name: "Ingeniería Mecánica", level: "Licenciatura" },
+          { name: "Ingeniería Industrial", level: "Licenciatura" },
+          { name: "Ingeniería de Sistemas", level: "Licenciatura" },
+          { name: "Ingeniería Informática", level: "Licenciatura" },
+          { name: "Ingeniería Ambiental", level: "Licenciatura" },
+          { name: "Ingeniería en Agronomía", level: "Licenciatura" },
+          { name: "Derecho", level: "Licenciatura" },
+          { name: "Psicología", level: "Licenciatura" },
+          { name: "Contaduría", level: "Licenciatura" },
+          { name: "Administración de Empresas", level: "Licenciatura" },
+          { name: "Economía", level: "Licenciatura" },
+          { name: "Comercio Internacional", level: "Licenciatura" },
+          { name: "Arquitectura", level: "Licenciatura" }
+        ]
+      },
+      {
+        name: "UMSS – Universidad Mayor de San Simón",
+        location: "Cochabamba",
+        website: "https://www.umss.edu.bo",
+        type: "Universidad Pública",
+        careers: [
+          { name: "Medicina", level: "Licenciatura" },
+          { name: "Enfermería", level: "Licenciatura" },
+          { name: "Nutrición y Dietética", level: "Licenciatura" },
+          { name: "Bioquímica", level: "Licenciatura" },
+          { name: "Farmacia", level: "Licenciatura" },
+          { name: "Ingeniería Civil", level: "Licenciatura" },
+          { name: "Ingeniería Mecánica", level: "Licenciatura" },
+          { name: "Ingeniería Industrial", level: "Licenciatura" },
+          { name: "Ingeniería de Sistemas", level: "Licenciatura" },
+          { name: "Ingeniería Ambiental", level: "Licenciatura" },
+          { name: "Derecho", level: "Licenciatura" },
+          { name: "Psicología", level: "Licenciatura" },
+          { name: "Arquitectura", level: "Licenciatura" },
+          { name: "Contaduría", level: "Licenciatura" },
+          { name: "Administración de Empresas", level: "Licenciatura" },
+          { name: "Economía", level: "Licenciatura" },
+          { name: "Lingüística e Idiomas", level: "Licenciatura" }
+        ]
+      },
+      {
+        name: "UTO – Universidad Técnica de Oruro",
+        location: "Oruro",
+        website: "https://www.uto.edu.bo",
+        type: "Universidad Pública",
+        careers: [
+          { name: "Ingeniería Civil", level: "Licenciatura" },
+          { name: "Ingeniería Eléctrica", level: "Licenciatura" },
+          { name: "Ingeniería Electrónica", level: "Licenciatura" },
+          { name: "Ingeniería Mecánica", level: "Licenciatura" },
+          { name: "Ingeniería Industrial", level: "Licenciatura" },
+          { name: "Ingeniería de Sistemas", level: "Licenciatura" },
+          { name: "Ingeniería Ambiental", level: "Licenciatura" },
+          { name: "Ingeniería en Agronomía", level: "Licenciatura" },
+          { name: "Derecho", level: "Licenciatura" },
+          { name: "Contaduría", level: "Licenciatura" },
+          { name: "Administración de Empresas", level: "Licenciatura" },
+          { name: "Economía", level: "Licenciatura" }
+        ]
+      },
+      {
+        name: "UATF – Universidad Autónoma Tomás Frías",
+        location: "Potosí",
+        website: "https://www.uatf.edu.bo",
+        type: "Universidad Pública",
+        careers: [
+          { name: "Ingeniería Civil", level: "Licenciatura" },
+          { name: "Ingeniería Industrial", level: "Licenciatura" },
+          { name: "Ingeniería Ambiental", level: "Licenciatura" },
+          { name: "Ingeniería de Sistemas", level: "Licenciatura" },
+          { name: "Ingeniería Eléctrica", level: "Licenciatura" },
+          { name: "Derecho", level: "Licenciatura" },
+          { name: "Contaduría", level: "Licenciatura" },
+          { name: "Administración de Empresas", level: "Licenciatura" },
+          { name: "Arquitectura", level: "Licenciatura" }
+        ]
+      },
+      {
+        name: "UAJMS – Universidad Autónoma Juan Misael Saracho",
+        location: "Tarija",
+        website: "https://www.uajms.edu.bo",
+        type: "Universidad Pública",
+        careers: [
+          { name: "Medicina", level: "Licenciatura" },
+          { name: "Enfermería", level: "Licenciatura" },
+          { name: "Nutrición y Dietética", level: "Licenciatura" },
+          { name: "Ingeniería Civil", level: "Licenciatura" },
+          { name: "Ingeniería Industrial", level: "Licenciatura" },
+          { name: "Ingeniería de Sistemas", level: "Licenciatura" },
+          { name: "Ingeniería Ambiental", level: "Licenciatura" },
+          { name: "Derecho", level: "Licenciatura" },
+          { name: "Contaduría", level: "Licenciatura" },
+          { name: "Administración de Empresas", level: "Licenciatura" },
+          { name: "Economía", level: "Licenciatura" },
+          { name: "Arquitectura", level: "Licenciatura" }
+        ]
+      },
+      {
+        name: "UAB – Universidad Autónoma del Beni",
+        location: "Beni",
+        website: "https://www.uabjb.edu.bo/#",
+        type: "Universidad Pública",
+        careers: [
+          { name: "Medicina", level: "Licenciatura" },
+          { name: "Veterinaria y Zootecnia", level: "Licenciatura" },
+          { name: "Enfermería", level: "Licenciatura" },
+          { name: "Ingeniería Ambiental", level: "Licenciatura" },
+          { name: "Derecho", level: "Licenciatura" },
+          { name: "Administración de Empresas", level: "Licenciatura" },
+          { name: "Contaduría", level: "Licenciatura" }
+        ]
+      },
+      {
+        name: "UAP – Universidad Amazónica de Pando",
+        location: "Pando",
+        website: "https://uap.edu.bo/",
+        type: "Universidad Pública",
+        careers: [
+          { name: "Ingeneria financiera", level: "Licenciatura" },
+          { name: "Ingeniería de Sistemas", level: "Licenciatura" },
+          { name: "Ingeneria civil", level: "Licenciatura" },
+          { name: "Ingeneria biomedica", level: "Licenciatura" },
+          { name: "Arquitectura", level: "Licenciatura" },
+          { name: "Ingeneria industrial", level: "Licenciatura" },
+          { name: "Arquitectura", level: "Licenciatura" },
+          { name: "Veterinaria y Zootecnia", level: "Licenciatura" },
+          { name: "Licenciatura en biologia", level: "Licenciatura" },
+          { name: "Ingeneria ambiental", level: "Licenciatura" },
+          { name: "Enfermería", level: "Licenciatura" },
+          { name: "Medicina", level: "Licenciatura" },
+          { name: "Odontologia", level: "Licenciatura" },
+          { name: "Bioquímica y farmaceutica", level: "Licenciatura" },
+          { name: "Administración de Empresas", level: "Licenciatura" },
+          { name: "Comercio internacional y aduanas", level: "Licenciatura" },
+          { name: "Ingenieria comercial", level: "Licenciatura" },
+          { name: "Turismo", level: "Licenciatura" },
+          { name: "Contaduría", level: "Licenciatura" },
+          { name: "Derechos", level: "Licenciatura" },
+          { name: "Psicologia", level: "Licenciatura" },
+
+
+
+        ]
+      }
+    ],
+    "Universidades Privadas": [
+      {
+        name: "UCB – Universidad Católica Boliviana “San Pablo”",
+        location: "La Paz, Cochabamba, Santa Cruz, Tarija",
+        website: "https://www.ucb.edu.bo",
+        type: "Universidad Privada",
+        careers: [
+          { name: "Medicina", level: "Licenciatura" },
+          { name: "Psicología", level: "Licenciatura" },
+          { name: "Ingeniería de Sistemas", level: "Licenciatura" },
+          { name: "Ingeniería Industrial", level: "Licenciatura" },
+          { name: "Ingeniería Electrónica", level: "Licenciatura" },
+          { name: "Administración de Empresas", level: "Licenciatura" },
+          { name: "Economía", level: "Licenciatura" },
+          { name: "Derecho", level: "Licenciatura" },
+          { name: "Comunicación Social", level: "Licenciatura" },
+          { name: "Arquitectura", level: "Licenciatura" }
+        ]
+      },
+      {
+        name: "UPB – Universidad Privada Boliviana",
+        location: "La Paz y Cochabamba",
+        website: "https://www.upb.edu",
+        type: "Universidad Privada",
+        careers: [
+          { name: "Ingeniería Industrial", level: "Licenciatura" },
+          { name: "Ingeniería Financiera", level: "Licenciatura" },
+          { name: "Ingeniería de Sistemas", level: "Licenciatura" },
+          { name: "Ingeniería Comercial", level: "Licenciatura" },
+          { name: "Marketing y Publicidad", level: "Licenciatura" },
+          { name: "Administración de Empresas", level: "Licenciatura" },
+          { name: "Economía", level: "Licenciatura" },
+          { name: "Derecho", level: "Licenciatura" }
+        ]
+      },
+      {
+        name: "UPSA – Universidad Privada de Santa Cruz de la Sierra",
+        location: "Santa Cruz",
+        website: "https://www.upsa.edu.bo",
+        type: "Universidad Privada",
+        careers: [
+          { name: "Arquitectura", level: "Licenciatura" },
+          { name: "Ingeniería Civil", level: "Licenciatura" },
+          { name: "Ingeniería Industrial", level: "Licenciatura" },
+          { name: "Ingeniería de Sistemas", level: "Licenciatura" },
+          { name: "Diseño Gráfico", level: "Licenciatura" },
+          { name: "Comunicación", level: "Licenciatura" },
+          { name: "Administración de Empresas", level: "Licenciatura" },
+          { name: "Derecho", level: "Licenciatura" },
+          { name: "Psicología", level: "Licenciatura" },
+          { name: "Marketing y Publicidad", level: "Licenciatura" },
+          { name: "Ingeniería Comercial", level: "Licenciatura" }
+        ]
+      },
+      {
+        name: "UDABOL – Universidad de Aquino Bolivia",
+        location: "Santa Cruz",
+        website: "https://www.udabol.edu.bo",
+        type: "Universidad Privada",
+        careers: [
+          { name: "Medicina", level: "Licenciatura" },
+          { name: "Enfermería", level: "Licenciatura" },
+          { name: "Odontología", level: "Licenciatura" },
+          { name: "Fisioterapia", level: "Licenciatura" },
+          { name: "Bioquímica", level: "Licenciatura" },
+          { name: "Veterinaria y Zootecnia", level: "Licenciatura" },
+          { name: "Ingeniería de Sistemas", level: "Licenciatura" },
+          { name: "Ingeniería Civil", level: "Licenciatura" },
+          { name: "Derecho", level: "Licenciatura" },
+          { name: "Psicología", level: "Licenciatura" },
+          { name: "Contaduría", level: "Licenciatura" },
+          { name: "Administración de Empresas", level: "Licenciatura" },
+          { name: "Arquitectura", level: "Licenciatura" },
+          { name: "Diseño Gráfico", level: "Licenciatura" }
+        ]
+      },
+      {
+        name: "NUR – Universidad Nur",
+        location: "La Paz",
+        website: "https://www.nur.edu/",
+        type: "Universidad Privada",
+        careers: [
+          { name: "Administración de Empresas", level: "Licenciatura" },
+          { name: "Contaduría", level: "Licenciatura" },
+          { name: "Ingeniería de Sistemas", level: "Licenciatura" },
+          { name: "Derecho", level: "Licenciatura" },
+          { name: "Educación", level: "Licenciatura" },
+          { name: "Psicología", level: "Licenciatura" },
+          { name: "Marketing y Publicidad", level: "Licenciatura" }
+        ]
+      },
+      {
+        name: "UCEBOL – Universidad Cristiana de Bolivia",
+        location: "Cochabamba",
+        website: "https://www.ucebol.edu.bo",
+        type: "Universidad Privada",
+        careers: [
+          { name: "Teología", level: "Licenciatura" },
+          { name: "Educación", level: "Licenciatura" },
+          { name: "Psicología", level: "Licenciatura" },
+          { name: "Administración de Empresas", level: "Licenciatura" },
+          { name: "Contaduría", level: "Licenciatura" },
+          { name: "Derecho", level: "Licenciatura" }
+        ]
+      },
+      {
+        name: "UTEPSA – Universidad Tecnológica Privada de Santa Cruz",
+        location: "Santa Cruz",
+        website: "https://v3.utepsa.edu/",
+        type: "Universidad Privada",
+        careers: [
+          { name: "Ingeniería de Sistemas", level: "Licenciatura" },
+          { name: "Ingeniería Industrial", level: "Licenciatura" },
+          { name: "Ingeniería Civil", level: "Licenciatura" },
+          { name: "Administración de Empresas", level: "Licenciatura" },
+          { name: "Economía", level: "Licenciatura" },
+          { name: "Marketing y Publicidad", level: "Licenciatura" },
+          { name: "Derecho", level: "Licenciatura" }
+        ]
+      },
+            {
+        name: "UNO – Universidad privada Montero",
+        location: "Montero",
+        website: "https://uno-montero.com/",
+        type: "Universidad Privada",
+        careers: [
+          { name: "Odontologia", level: "Licenciatura" },
+          { name: "Fisioterapia y kinesiologia", level: "Licenciatura" },
+          { name: "Bioquimica y farmacia", level: "Licenciatura" },
+          { name: "Fisioterapia y kinesiologia", level: "Licenciatura" },
+          { name: "Enfermeria", level: "Licenciatura" },
+          { name: "Derecho", level: "Licenciatura" },
+          { name: "Contabiduria publica", level: "Licenciatura" },
+          { name: "Ingenieria de sistemas", level: "Licenciatura" },
+
+        ]
+      }
+
+    ],
+    "Institutos Técnicos": [
+      {
+        name: "Instituto Técnico CERET",
+        location: "Gral. Saavedra/Santa Cruz",
+        website: "https://www.facebook.com/ceretvirtual/?locale=es_LA",
+        type: "Instituto Técnico",
+        careers: [
+          { name: "Mecanica industrial", level: "Técnico Medio" },
+          { name: "Mecanica automotriz", level: "Técnico Medio" },
+          { name: "Maquinaria agricola", level: "Técnico Medio" }
+        ]
+      },
+      {
+        name: "Instituto Tecnológico Santa Cruz",
+        location: "Santa Cruz",
+        website: "https://www.itsc.edu.bo/",
+        type: "Instituto Técnico",
+        careers: [
+          { name: "Sistemas Informáticos", level: "Técnico Superior" },
+          { name: "Contaduría General", level: "Técnico Superior" },
+          { name: "Química Industrial", level: "Técnico Superior" },
+          { name: "Mecánica Industrial", level: "Técnico Superior" },
+          { name: "Electricidad Industrial", level: "Técnico Superior" },
+          { name: "Mecánica Automotriz", level: "Técnico Superior" },
+          { name: "Electrónica", level: "Técnico Superior" },
+          { name: "Construcción Civil", level: "Técnico Superior" }
+        ]
+      },
+      {
+        name: "Instituto Técnico Cinco",
+        location: "Montero/Santa Cruz",
+        website: "https://www.facebook.com/p/Instituto-CINCO-Montero-100064321344225/ ",
+        type: "Instituto Técnico",
+        careers: [
+          { name: "Administración de Empresas", level: "Técnico Superior" },
+          { name: "Contaduría General", level: "Técnico Superior" },
+          { name: "Secretariado Ejecutivo", level: "Técnico Superior" },
+          { name: "Operador de Computadoras", level: "Capacitación" },
+          { name: "Comercio internacional", level: "Técnico Superior" }
+        ]
+      },
+      {
+        name: "Instituto Tecnológico INFOCAL",
+        location: "Santa Cruz",
+        website: "https://fundacioninfocal.edu.bo/infocal-santa-cruz/",
+        type: "Instituto Técnico",
+        careers: [
+          { name: "Electromecánica Industrial", level: "Técnico Superior" },
+          { name: "Diseño Gráfico", level: "Técnico Superior" },
+          { name: "Construcción Civil", level: "Técnico Superior" },
+          { name: "Mecánica Automotriz", level: "Técnico Superior" },
+          { name: "Contaduría General", level: "Técnico Superior" },
+          { name: "Comercio Internacional y Administración Aduanera", level: "Técnico Superior" }
+        ]
+      }
+    ]
+  };
+
+  function renderUniversities() {
+    const listDiv = document.getElementById("universitiesList");
+    listDiv.innerHTML = "";
+    Object.keys(universities).forEach(category => {
+      const catHeader = document.createElement("h2");
+      catHeader.textContent = category;
+      catHeader.style.color = "#00BFFF";
+      catHeader.style.marginBottom = "10px";
+      listDiv.appendChild(catHeader);
+
+      universities[category].forEach(u => {
+        const careersList = u.careers.map(c => `<li>${c.name} (${c.level})</li>`).join("");
+        const uniElem = document.createElement("div");
+        uniElem.classList.add("university");
+        uniElem.innerHTML = `
+          <strong>${u.name}</strong><br>
+          Ubicación: ${u.location}<br>
+          <a href="${u.website}" target="_blank">Sitio web</a><br>
+          <button class="verMasBtn">Ver más</button>
+          <div class="details" style="display: none; margin-top: 10px; padding: 10px; background: #333; border-radius: 5px; transition: all 0.3s ease;">
+            <strong>Tipo:</strong> ${u.type}<br>
+            <strong>Carreras:</strong><ul>${careersList}</ul>
+          </div>
+        `;
+        listDiv.appendChild(uniElem);
+      });
+    });
+
+    // Add event listeners for "Ver más" buttons
+    document.querySelectorAll('.verMasBtn').forEach(btn => {
+      btn.addEventListener('click', function() {
+        const details = this.nextElementSibling;
+        if (details.style.display === 'none') {
+          details.style.display = 'block';
+          this.textContent = 'Ver menos';
+        } else {
+          details.style.display = 'none';
+          this.textContent = 'Ver más';
+        }
+      });
+    });
+  }
+
+  window.onload = () => {
+    document.body.classList.add('loaded');
+    renderUniversities();
+
+    if(localStorage.getItem("fullscreenEnabled")==="true" && !document.fullscreenElement){
+      document.documentElement.requestFullscreen().catch(err=>console.log(err));
+    }
+  };
+
+  function navigate(url){
+    document.body.classList.remove('loaded');
+    setTimeout(() => { window.location.href = url; }, 800);
+  }
+</script>
+</body>
+</html>
